@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://baekshook.github.io/jikjangin-budget-calc/sitemap.xml
