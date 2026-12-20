@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f4f3ee">
+<meta name="description" content="월 실수령액을 넣으면 고정비·구독·생활비·저축 비율과 선물 예산을 1분 만에 계산해 주는 무료 계산기. 설치 없이 브라우저에서 바로 써요.">
+<title>고정비·구독·선물 예산 1분 계산기</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232e6b55'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3E%E2%82%A9%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f4f3ee;
+    --card: #ffffff;
+    --text: #1b1b1a;
+    --muted: #6d6b66;
+    --line: #e3e0d9;
+    --line-soft: #f0eee8;
+    --soft: #f7f6f2;
+    --accent: #2e6b55;
+    --accent-dark: #245445;
+    --danger: #bd4638;
+    --c-fixed: #2e6b55;
+    --c-sub: #c07a2c;
+    --c-living: #4a6fa5;
+    --c-saving: #6f5aa8;
+    --c-left: #d8d5cd;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 600px; margin: 0 auto; padding: 28px 16px 48px; }
+
+  .top { padding: 4px 4px 18px; }
+  .kicker { font-size: 12px; font-weight: 700; color: var(--accent); letter-spacing: .04em; margin: 0 0 10px; }
+  h1 { font-size: 26px; line-height: 1.3; letter-spacing: -.02em; margin: 0 0 10px; font-weight: 700; }
+  .lead { margin: 0; color: var(--muted); font-size: 14.5px; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 16px;
+    margin-top: 14px;
+  }
+  h2 { font-size: 16px; margin: 0 0 14px; letter-spacing: -.01em; font-weight: 700; }
+  .desc { font-size: 13.5px; color: var(--muted); margin: -6px 0 14px; }
+
+  .field { margin-bottom: 12px; }
+  .field > label { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 6px; }
+  .input-wrap { position: relative; display: flex; align-items: center; }
+  .input-wrap input {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--text);
+    padding: 11px 38px 11px 11px;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .input-wrap .unit { position: absolute; right: 11px; font-size: 13.5px; color: var(--muted); pointer-events: none; }
+  .input-wrap input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(46, 107, 85, .14); }
+  .field.salary { margin-bottom: 6px; }
+  .field.salary > label { font-size: 14px; }
+  .field.salary .input-wrap input { font-size: 22px; padding: 13px 40px 13px 13px; }
+  .hint { font-size: 12.5px; color: var(--muted); margin: 6px 0 0; }
+
+  .cat-list { border-top: 1px solid var(--line); }
+  .cat { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--line-soft); }
+  .cat > label { flex: 1; min-width: 0; cursor: pointer; }
+  .cat-name { font-size: 14.5px; font-weight: 600; display: flex; align-items: center; gap: 7px; }
+  .cat-hint { font-size: 12px; color: var(--muted); display: block; margin-top: 1px; }
+  .cat .input-wrap { width: 152px; flex: none; }
+  .cat .input-wrap input { padding: 9px 31px 9px 9px; font-size: 15.5px; }
+  .cat .input-wrap .unit { right: 10px; font-size: 13px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
+
+  .result { margin-top: 14px; background: var(--soft); border-radius: 12px; padding: 14px; }
+  .result-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .result-label { font-size: 12.5px; color: var(--muted); margin: 0; }
+  .result-big { font-size: 26px; font-weight: 700; letter-spacing: -.02em; margin: 2px 0 0; font-variant-numeric: tabular-nums; }
+  .result-big.over { color: var(--danger); }
+  .result-sub { font-size: 12.5px; color: var(--muted); margin: 0 0 4px; text-align: right; }
+  .stack { display: flex; height: 12px; border-radius: 99px; overflow: hidden; background: #e9e6df; margin: 14px 0 0; }
+  .seg { height: 100%; width: 0; transition: width .18s ease; }
+  .rows { list-style: none; margin: 10px 0 0; padding: 0; }
+  .row { display: grid; grid-template-columns: 1fr auto auto; align-items: center; column-gap: 8px; padding: 6px 0 0; }
+  .row-name { font-size: 13.5px; display: flex; align-items: center; gap: 7px; color: #3a3936; }
+  .row-amt { font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .row-pct { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 42px; text-align: right; }
+  .row-bar { grid-column: 1 / -1; height: 4px; border-radius: 99px; background: #e9e6df; overflow: hidden; margin-top: 5px; }
+  .row-bar i { display: block; height: 100%; width: 0; border-radius: 99px; transition: width .18s ease; }
+  .note { margin: 10px 0 0; font-size: 12.5px; color: var(--danger); line-height: 1.5; }
+
+  .gift-out { margin-top: 4px; background: var(--soft); border-radius: 12px; padding: 14px; }
+  .gift-total { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .gift-total span { font-size: 13px; color: var(--muted); }
+  .gift-total strong { font-size: 22px; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+  .gift-bar { height: 8px; border-radius: 99px; background: #e9e6df; overflow: hidden; margin: 10px 0 0; display: none; }
+  .gift-bar.show { display: block; }
+  .gift-bar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 99px; transition: width .18s ease; }
+  .gift-bar i.over { background: var(--danger); }
+  .gift-lines { margin: 8px 0 0; font-size: 13px; color: #3a3936; line-height: 1.55; }
+  .gift-lines .warn { color: var(--danger); }
+
+  .checklist { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .checklist li { border-bottom: 1px solid var(--line-soft); }
+  .checklist label { display: flex; gap: 10px; align-items: flex-start; padding: 11px 2px; font-size: 14.5px; cursor: pointer; }
+  .checklist input { width: 20px; height: 20px; margin: 1px 0 0; flex: none; accent-color: var(--accent); }
+  .checklist input:checked + span { color: #9c9990; }
+  .check-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+  #check-progress { font-size: 13px; color: var(--muted); margin: 0; font-variant-numeric: tabular-nums; }
+
+  .share-box {
+    background: var(--soft);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 14px;
+    line-height: 1.55;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    -webkit-user-select: all;
+    user-select: all;
+  }
+  .share-actions { display: flex; align-items: center; gap: 4px; margin-top: 10px; flex-wrap: wrap; }
+  .btn {
+    border: 0; border-radius: 10px; background: var(--accent); color: #fff;
+    font: inherit; font-weight: 600; font-size: 14.5px; padding: 11px 16px; cursor: pointer;
+  }
+  .btn:active { background: var(--accent-dark); }
+  .btn:focus-visible, .btn-text:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .btn:disabled { background: #c9c6be; cursor: default; }
+  .btn-text {
+    border: 0; background: none; font: inherit; font-size: 13px; color: var(--muted);
+    padding: 9px 8px; cursor: pointer; text-decoration: underline; text-underline-offset: 2px;
+  }
+  .copy-msg { font-size: 12.5px; color: var(--accent); min-height: 1em; padding-left: 4px; }
+  .copy-msg.err { color: var(--danger); }
+
+  .slots { display: grid; gap: 10px; }
+  .slot { border: 1px dashed #cfccc3; border-radius: 12px; padding: 13px; background: #fbfaf7; }
+  .slot-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .slot-name { font-size: 14px; font-weight: 600; line-height: 1.4; }
+  .badge { flex: none; font-size: 11px; font-weight: 700; color: #716e66; background: #e9e6de; border-radius: 99px; padding: 3px 8px; white-space: nowrap; }
+  .slot-note { font-size: 12.5px; color: var(--muted); margin: 6px 0 0; line-height: 1.5; }
+  .fine { font-size: 12px; color: #8b8880; line-height: 1.6; margin: 12px 0 0; }
+  footer { font-size: 12px; color: #8b8880; padding: 18px 4px 0; line-height: 1.6; }
+
+  @media (max-width: 360px) {
+    .cat .input-wrap { width: 128px; }
+    h1 { font-size: 23px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <p class="kicker">무료 계산기 · 설치 없음</p>
+    <h1>고정비·구독·선물 예산<br>1분 계산기</h1>
+    <p class="lead">월 실수령액을 넣으면 어디로 얼마나 나가는지 비율로 보여줘요. 입력한 금액은 서버로 보내지 않고 이 브라우저에서만 계산해요.</p>
+  </header>
+
+  <section class="card" aria-labelledby="s1-title">
+    <h2 id="s1-title">1. 월급은 어디로 가나</h2>
+    <div class="field salary">
+      <label for="salary">월 실수령액</label>
+      <div class="input-wrap">
+        <input id="salary" class="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="salary-hint">
+        <span class="unit">원</span>
+      </div>
+      <p class="hint" id="salary-hint">세후 통장에 들어오는 금액</p>
+    </div>
+
+    <div class="cat-list">
+      <div class="cat">
+        <label for="fixed">
+          <span class="cat-name"><span class="dot" style="background:var(--c-fixed)"></span>고정비</span>
+          <span class="cat-hint">월세·관리비·통신·교통·보험</span>
+        </label>
+        <div class="input-wrap">
+          <input id="fixed" class="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+          <span class="unit">원</span>
+        </div>
+      </div>
+      <div class="cat">
+        <label for="subscription">
+          <span class="cat-name"><span class="dot" style="background:var(--c-sub)"></span>구독</span>
+          <span class="cat-hint">OTT·음악·멤버십</span>
+        </label>
+        <div class="input-wrap">
+          <input id="subscription" class="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+          <span class="unit">원</span>
+        </div>
+      </div>
+      <div class="cat">
+        <label for="living">
+          <span class="cat-name"><span class="dot" style="background:var(--c-living)"></span>생활비</span>
+          <span class="cat-hint">식비·카페·약속</span>
+        </label>
+        <div class="input-wrap">
+          <input id="living" class="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+          <span class="unit">원</span>
+        </div>
+      </div>
+      <div class="cat">
+        <label for="saving">
+          <span class="cat-name"><span class="dot" style="background:var(--c-saving)"></span>저축</span>
+          <span class="cat-hint">적금·청약·비상금</span>
+        </label>
+        <div class="input-wrap">
+          <input id="saving" class="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+          <span class="unit">원</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="result" aria-live="polite">
+      <div class="result-head">
+        <div>
+          <p class="result-label">이번 달 남는 돈</p>
+          <p class="result-big" id="leftover">—</p>
+        </div>
+        <p class="result-sub" id="leftover-note">월 실수령액을 넣어 주세요</p>
+      </div>
+      <div class="stack" role="img" aria-label="실수령액 대비 지출 비율 막대">
+        <span class="seg" id="seg-fixed" style="background:var(--c-fixed)"></span>
+        <span class="seg" id="seg-sub" style="background:var(--c-sub)"></span>
+        <span class="seg" id="seg-living" style="background:var(--c-living)"></span>
+        <span class="seg" id="seg-saving" style="background:var(--c-saving)"></span>
+        <span class="seg" id="seg-left" style="background:var(--c-left)"></span>
+      </div>
+      <ul class="rows">
+        <li class="row">
+          <span class="row-name"><span class="dot" style="background:var(--c-fixed)"></span>고정비</span>
+          <span class="row-amt" id="amt-fixed">0원</span>
+          <span class="row-pct" id="pct-fixed">—</span>
+          <div class="row-bar"><i id="bar-fixed" style="background:var(--c-fixed)"></i></div>
+        </li>
+        <li class="row">
+          <span class="row-name"><span class="dot" style="background:var(--c-sub)"></span>구독</span>
+          <span class="row-amt" id="amt-sub">0원</span>
+          <span class="row-pct" id="pct-sub">—</span>
+          <div class="row-bar"><i id="bar-sub" style="background:var(--c-sub)"></i></div>
+        </li>
+        <li class="row">
+          <span class="row-name"><span class="dot" style="background:var(--c-living)"></span>생활비</span>
+          <span class="row-amt" id="amt-living">0원</span>
+          <span class="row-pct" id="pct-living">—</span>
+          <div class="row-bar"><i id="bar-living" style="background:var(--c-living)"></i></div>
+        </li>
+        <li class="row">
+          <span class="row-name"><span class="dot" style="background:var(--c-saving)"></span>저축</span>
+          <span class="row-amt" id="amt-saving">0원</span>
+          <span class="row-pct" id="pct-saving">—</span>
+          <div class="row-bar"><i id="bar-saving" style="background:var(--c-saving)"></i></div>
+        </li>
+      </ul>
+      <p class="note" id="summary-note" hidden></p>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s2-title">
+    <h2 id="s2-title">2. 선물 예산</h2>
+    <p class="desc">선물은 예산을 먼저 정하면 초과가 줄어요. 사람 수와 1인당 단가를 넣어 보세요.</p>
+    <div class="cat-list" style="border-top:0">
+      <div class="cat">
+        <label for="gift-count">
+          <span class="cat-name">선물할 인원</span>
+          <span class="cat-hint">이번 달에 선물할 사람 수</span>
+        </label>
+        <div class="input-wrap">
+          <input id="gift-count" class="count" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+          <span class="unit">명</span>
+        </div>
+      </div>
+      <div class="cat">
+        <label for="gift-unit">
+          <span class="cat-name">1인당 예산</span>
+          <span class="cat-hint">한 명에게 쓸 금액</span>
+        </label>
+        <div class="input-wrap">
+          <input id="gift-unit" class="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+          <span class="unit">원</span>
+        </div>
+      </div>
+    </div>
+    <div class="gift-out" aria-live="polite" style="margin-top:12px">
+      <div class="gift-total">
+        <span>총 선물 예산</span>
+        <strong id="gift-total">0원</strong>
+      </div>
+      <div class="gift-bar" id="gift-bar" role="img" aria-label="이번 달 남는 돈 대비 선물 예산 막대">
+        <i id="gift-bar-fill"></i>
+      </div>
+      <p class="gift-lines" id="gift-lines">인원과 1인당 예산을 넣어 주세요</p>
+      <p class="gift-lines" id="gift-warn" hidden></p>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s3-title">
+    <h2 id="s3-title">3. 월말 점검 체크리스트</h2>
+    <p class="desc">이번 달 말에 하나씩 확인해 보세요. 체크한 내용은 이 기기에만 저장돼요.</p>
+    <ul class="checklist" id="checklist">
+      <li><label><input type="checkbox" data-idx="0"><span>이번 달 카드값·고정비 빠져나간 내역을 맞춰봤나</span></label></li>
+      <li><label><input type="checkbox" data-idx="1"><span>안 쓰는 구독 서비스 하나는 해지했나</span></label></li>
+      <li><label><input type="checkbox" data-idx="2"><span>다음 달 선물·경조사 일정에 예산을 먼저 적어뒀나</span></label></li>
+      <li><label><input type="checkbox" data-idx="3"><span>적금·청약 자동이체가 빠짐없이 들어갔나</span></label></li>
+      <li><label><input type="checkbox" data-idx="4"><span>환불 기한 남은 결제나 안 쓴 물건이 있나 확인했나</span></label></li>
+      <li><label><input type="checkbox" data-idx="5"><span>다음 달에 줄일 고정비 한 가지를 정했나</span></label></li>
+    </ul>
+    <div class="check-foot">
+      <p id="check-progress">0 / 6</p>
+      <button type="button" class="btn-text" id="check-reset">이번 달 체크 지우기</button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s4-title">
+    <h2 id="s4-title">4. 결과 한 줄 복사</h2>
+    <div class="share-box" id="share-line">월 실수령액을 넣으면 여기에 한 줄 요약이 나와요.</div>
+    <div class="share-actions">
+      <button type="button" class="btn" id="copy-btn" disabled>한 줄 복사</button>
+      <button type="button" class="btn-text" id="clear-btn">금액 지우기</button>
+      <span class="copy-msg" id="copy-msg" role="status" aria-live="polite"></span>
+    </div>
+    <p class="hint">스레드·카톡에 붙여넣어 쓰세요. 금액을 바꾸면 문장도 같이 바뀌어요.</p>
+  </section>
+
+  <section class="card" aria-labelledby="s5-title">
+    <h2 id="s5-title">자료</h2>
+    <div class="slots">
+      <div class="slot" data-slot="kit-sample" aria-disabled="true">
+        <div class="slot-top">
+          <span class="slot-name">20대 직장인 자동화 생존 키트 · 무료 샘플</span>
+          <span class="badge">연결 대기</span>
+        </div>
+        <p class="slot-note">무료 체크리스트 1장이 준비되면 이 자리에 연결돼요.</p>
+      </div>
+      <div class="slot" data-slot="partner-link" aria-disabled="true">
+        <div class="slot-top">
+          <span class="slot-name">생활비·구독 정리 추천 자료</span>
+          <span class="badge">연결 대기</span>
+        </div>
+        <p class="slot-note">추후 제휴·판매 링크 자리예요. 링크가 준비되면 이 자리에서 열려요.</p>
+      </div>
+    </div>
+    <p class="fine">이 계산기는 입력한 금액을 저장하거나 서버로 보내지 않아요. 체크리스트만 이 브라우저에 저장돼요. 추천 링크가 연결되면 제휴 링크를 통해 일정 수수료를 받을 수 있어요.</p>
+  </section>
+
+  <footer>2026년 12월 · 고정비·구독·선물 예산 1분 계산기<br>기존 계정·블로그와 별개로 운영하는 독립 웹툴이에요.</footer>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- 순수 계산 함수 (DOM 없이 동작) ---------- */
+
+  function parseAmount(value) {
+    if (value === null || value === undefined) return 0;
+    var digits = String(value).replace(/[^0-9]/g, '').replace(/^0+/, '');
+    if (digits.length > 12) digits = digits.slice(0, 12);
+    return digits ? parseInt(digits, 10) : 0;
+  }
+
+  function comma(n) {
+    var s = String(Math.abs(Math.round(Number(n) || 0)));
+    return s.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  function formatWon(n) {
+    var v = Math.round(Number(n) || 0);
+    return (v < 0 ? '−' : '') + comma(v) + '원';
+  }
+
+  function formatCount(n) {
+    return comma(Math.max(0, Math.floor(Number(n) || 0)));
+  }
+
+  function compactWon(n) {
+    var v = Math.round(Number(n) || 0);
+    var sign = v < 0 ? '−' : '';
+    v = Math.abs(v);
+    if (v === 0) return '0원';
+    if (v >= 100000000) {
+      var eok = Math.round((v / 100000000) * 10) / 10;
+      return sign + String(eok).replace(/\.0$/, '') + '억원';
+    }
+    if (v >= 10000) {
+      return sign + comma(Math.round(v / 10000)) + '만원';
+    }
+    return sign + comma(v) + '원';
+  }
+
+  function pctOf(part, whole) {
+    if (!whole) return 0;
+    return (part / whole) * 100;
+  }
+
+  function displayPct(x) {
+    if (!isFinite(x) || x <= 0) return 0;
+    return Math.round(x);
+  }
+
+  function calcSummary(input) {
+    var salary = Math.max(0, Math.round(Number(input.salary) || 0));
+    var fixed = Math.max(0, Math.round(Number(input.fixed) || 0));
+    var subscription = Math.max(0, Math.round(Number(input.subscription) || 0));
+    var living = Math.max(0, Math.round(Number(input.living) || 0));
+    var saving = Math.max(0, Math.round(Number(input.saving) || 0));
+    var spent = fixed + subscription + living + saving;
+    var leftover = salary - spent;
+    return {
+      salary: salary,
+      fixed: fixed,
+      subscription: subscription,
+      living: living,
+      saving: saving,
+      spent: spent,
+      leftover: leftover,
+      hasSalary: salary > 0,
+      over: leftover < 0,
+      ratios: {
+        fixed: pctOf(fixed, salary),
+        subscription: pctOf(subscription, salary),
+        living: pctOf(living, salary),
+        saving: pctOf(saving, salary),
+        spent: pctOf(spent, salary),
+        leftover: leftover > 0 ? pctOf(leftover, salary) : 0
+      }
+    };
+  }
+
+  function calcGift(input) {
+    var count = Math.max(0, Math.floor(Number(input.count) || 0));
+    var unit = Math.max(0, Math.round(Number(input.unit) || 0));
+    var total = count * unit;
+    var salary = Math.max(0, Number(input.salary) || 0);
+    var hasFree = typeof input.freeBudget === 'number';
+    var free = hasFree ? input.freeBudget : null;
+    return {
+      count: count,
+      unit: unit,
+      total: total,
+      hasGift: total > 0,
+      pctSalary: salary > 0 ? pctOf(total, salary) : null,
+      pctFree: (hasFree && free > 0) ? pctOf(total, free) : null,
+      freeBudget: free,
+      overFree: (hasFree && free > 0) ? total > free : false
+    };
+  }
+
+  function buildShareLine(summary, gift, monthIndex) {
+    if (!summary.hasSalary) return '월 실수령액을 넣으면 여기에 한 줄 요약이 나와요.';
+    var m = (typeof monthIndex === 'number' && monthIndex >= 1 && monthIndex <= 12) ? monthIndex + '월 ' : '';
+    var parts = [
+      m + '실수령 ' + compactWon(summary.salary),
+      '고정비 ' + displayPct(summary.ratios.fixed) + '%',
+      '구독 ' + displayPct(summary.ratios.subscription) + '%',
+      '생활비 ' + displayPct(summary.ratios.living) + '%',
+      '저축 ' + displayPct(summary.ratios.saving) + '%'
+    ];
+    if (summary.over) {
+      parts.push('지출 초과 ' + compactWon(Math.abs(summary.leftover)));
+    } else {
+      parts.push('남는 돈 ' + compactWon(summary.leftover));
+    }
+    var line = parts.join(' · ');
+    if (gift && gift.hasGift) {
+      var g = '선물 ' + gift.count + '명×' + compactWon(gift.unit) + '=' + compactWon(gift.total);
+      if (gift.pctSalary !== null) g += '(실수령 ' + displayPct(gift.pctSalary) + '%)';
+      line += ' | ' + g;
+    }
+    return line;
+  }
+
+  var api = {
+    parseAmount: parseAmount,
+    formatWon: formatWon,
+    compactWon: compactWon,
+    calcSummary: calcSummary,
+    calcGift: calcGift,
+    buildShareLine: buildShareLine
+  };
+
+  /* ---------- 브라우저 DOM 연결 ---------- */
+
+  function init() {
+    var $ = function (id) { return document.getElementById(id); };
+    var els = {
+      salary: $('salary'),
+      fixed: $('fixed'),
+      subscription: $('subscription'),
+      living: $('living'),
+      saving: $('saving'),
+      giftCount: $('gift-count'),
+      giftUnit: $('gift-unit'),
+      leftover: $('leftover'),
+      leftoverNote: $('leftover-note'),
+      summaryNote: $('summary-note'),
+      segFixed: $('seg-fixed'),
+      segSub: $('seg-sub'),
+      segLiving: $('seg-living'),
+      segSaving: $('seg-saving'),
+      segLeft: $('seg-left'),
+      giftTotal: $('gift-total'),
+      giftBar: $('gift-bar'),
+      giftBarFill: $('gift-bar-fill'),
+      giftLines: $('gift-lines'),
+      giftWarn: $('gift-warn'),
+      shareLine: $('share-line'),
+      copyBtn: $('copy-btn'),
+      copyMsg: $('copy-msg'),
+      clearBtn: $('clear-btn'),
+      checkProgress: $('check-progress'),
+      checkReset: $('check-reset')
+    };
+    var amountIds = ['fixed', 'subscription', 'living', 'saving'];
+    var rowKeys = [
+      { key: 'fixed', amt: 'amt-fixed', pct: 'pct-fixed', bar: 'bar-fixed' },
+      { key: 'subscription', amt: 'amt-sub', pct: 'pct-sub', bar: 'bar-sub' },
+      { key: 'living', amt: 'amt-living', pct: 'pct-living', bar: 'bar-living' },
+      { key: 'saving', amt: 'amt-saving', pct: 'pct-saving', bar: 'bar-saving' }
+    ];
+
+    var now = new Date();
+    var monthIndex = now.getMonth() + 1;
+    var monthKey = now.getFullYear() + '-' + String(monthIndex).padStart(2, '0');
+    var STORAGE_KEY = 'jikjangin_budget_check_' + monthKey;
+
+    function setWidth(el, pct) {
+      var w = Math.max(0, Math.min(100, pct || 0));
+      el.style.width = w + '%';
+    }
+
+    function formatAmountInput(el) {
+      var raw = el.value || '';
+      var caret = (typeof el.selectionStart === 'number') ? el.selectionStart : raw.length;
+      var digitsBefore = raw.slice(0, caret).replace(/[^0-9]/g, '').length;
+      var digits = raw.replace(/[^0-9]/g, '').replace(/^0+/, '');
+      if (digits.length > 12) digits = digits.slice(0, 12);
+      el.value = digits ? comma(parseInt(digits, 10)) : '';
+      if (document.activeElement === el) {
+        var pos = 0;
+        if (digitsBefore > 0) {
+          var seen = 0;
+          for (var i = 0; i < el.value.length; i++) {
+            if (/[0-9]/.test(el.value[i])) seen++;
+            pos = i + 1;
+            if (seen >= digitsBefore) break;
+          }
+        }
+        try { el.setSelectionRange(pos, pos); } catch (e) {}
+      }
+    }
+
+    function formatCountInput(el) {
+      var digits = (el.value || '').replace(/[^0-9]/g, '').replace(/^0+/, '').slice(0, 4);
+      el.value = digits ? parseInt(digits, 10).toString() : '';
+    }
+
+    function update() {
+      var summary = calcSummary({
+        salary: parseAmount(els.salary.value),
+        fixed: parseAmount(els.fixed.value),
+        subscription: parseAmount(els.subscription.value),
+        living: parseAmount(els.living.value),
+        saving: parseAmount(els.saving.value)
+      });
+      var gift = calcGift({
+        count: parseAmount(els.giftCount.value),
+        unit: parseAmount(els.giftUnit.value),
+        salary: summary.salary,
+        freeBudget: summary.hasSalary ? summary.leftover : null
+      });
+
+      /* 남는 돈 */
+      if (!summary.hasSalary) {
+        els.leftover.textContent = '—';
+        els.leftover.classList.remove('over');
+        els.leftoverNote.textContent = '월 실수령액을 넣어 주세요';
+      } else if (summary.over) {
+        els.leftover.textContent = '−' + formatWon(Math.abs(summary.leftover));
+        els.leftover.classList.add('over');
+        els.leftoverNote.textContent = '실수령액보다 ' + formatWon(Math.abs(summary.leftover)) + ' 더 썼어요';
+      } else {
+        els.leftover.textContent = formatWon(summary.leftover);
+        els.leftover.classList.remove('over');
+        els.leftoverNote.textContent = '실수령액의 ' + displayPct(summary.ratios.leftover) + '%';
+      }
+
+      /* 막대: 실수령액 기준, 초과 시 지출 합계 기준으로 채움 */
+      var base = summary.hasSalary ? Math.max(summary.salary, summary.spent, 1) : 0;
+      setWidth(els.segFixed, base ? (summary.fixed / base) * 100 : 0);
+      setWidth(els.segSub, base ? (summary.subscription / base) * 100 : 0);
+      setWidth(els.segLiving, base ? (summary.living / base) * 100 : 0);
+      setWidth(els.segSaving, base ? (summary.saving / base) * 100 : 0);
+      setWidth(els.segLeft, (summary.hasSalary && summary.leftover > 0) ? (summary.leftover / base) * 100 : 0);
+
+      /* 항목별 금액·비율 */
+      var values = {
+        fixed: summary.fixed,
+        subscription: summary.subscription,
+        living: summary.living,
+        saving: summary.saving
+      };
+      rowKeys.forEach(function (r) {
+        var amtEl = $(r.amt);
+        var pctEl = $(r.pct);
+        var barEl = $(r.bar);
+        var v = values[r.key];
+        amtEl.textContent = formatWon(v);
+        if (summary.hasSalary) {
+          var p = summary.ratios[r.key];
+          pctEl.textContent = displayPct(p) + '%';
+          setWidth(barEl, summary.over ? (v / base) * 100 : p);
+        } else {
+          pctEl.textContent = '—';
+          setWidth(barEl, 0);
+        }
+      });
+
+      /* 참고 한 줄 */
+      if (summary.hasSalary && !summary.over && (summary.fixed + summary.subscription) > 0) {
+        var fixedShare = pctOf(summary.fixed + summary.subscription, summary.salary);
+        if (fixedShare > 50) {
+          els.summaryNote.textContent = '고정비+구독이 실수령액의 ' + displayPct(fixedShare) + '%예요. 해지할 구독부터 확인해 보세요.';
+          els.summaryNote.hidden = false;
+        } else {
+          els.summaryNote.hidden = true;
+        }
+      } else {
+        els.summaryNote.hidden = true;
+      }
+
+      /* 선물 예산 */
+      els.giftTotal.textContent = formatWon(gift.total);
+      if (!gift.hasGift) {
+        els.giftLines.textContent = '인원과 1인당 예산을 넣어 주세요';
+        els.giftLines.hidden = false;
+        els.giftWarn.hidden = true;
+        els.giftBar.classList.remove('show');
+      } else if (!summary.hasSalary) {
+        els.giftLines.textContent = '월 실수령액을 넣으면 비율도 같이 계산돼요';
+        els.giftLines.hidden = false;
+        els.giftWarn.hidden = true;
+        els.giftBar.classList.remove('show');
+      } else {
+        var line = '월 실수령액의 ' + displayPct(gift.pctSalary) + '%';
+        if (summary.over) {
+          line += ' · 이번 달은 지출이 실수령액보다 커요';
+        } else if (summary.leftover > 0) {
+          line += ' · 이번 달 남는 돈(' + compactWon(summary.leftover) + ')의 ' + displayPct(gift.pctFree) + '%';
+        } else {
+          line += ' · 이번 달 남는 돈은 없어요';
+        }
+        els.giftLines.textContent = line;
+        els.giftLines.hidden = false;
+
+        if (summary.leftover > 0) {
+          els.giftBar.classList.add('show');
+          setWidth(els.giftBarFill, (gift.total / summary.leftover) * 100);
+          els.giftBarFill.classList.toggle('over', gift.overFree);
+          if (gift.overFree) {
+            els.giftWarn.textContent = '이번 달 남는 돈보다 ' + formatWon(gift.total - summary.leftover) + ' 많아요.';
+            els.giftWarn.hidden = false;
+          } else {
+            els.giftWarn.hidden = true;
+          }
+        } else {
+          els.giftBar.classList.remove('show');
+          els.giftWarn.hidden = true;
+        }
+      }
+
+      /* 한 줄 요약 */
+      els.shareLine.textContent = buildShareLine(summary, gift, monthIndex);
+      els.copyBtn.disabled = !summary.hasSalary;
+    }
+
+    /* 숫자 입력: 콤마 포맷 */
+    var amountInputs = [els.salary, els.fixed, els.subscription, els.living, els.saving, els.giftUnit];
+    amountInputs.forEach(function (el) {
+      el.addEventListener('input', function () {
+        formatAmountInput(el);
+        update();
+      });
+    });
+    els.giftCount.addEventListener('input', function () {
+      formatCountInput(els.giftCount);
+      update();
+    });
+
+    /* 복사 */
+    var copyTimer = null;
+    function showCopyMsg(text, isError) {
+      els.copyMsg.textContent = text;
+      els.copyMsg.classList.toggle('err', !!isError);
+      if (copyTimer) clearTimeout(copyTimer);
+      copyTimer = setTimeout(function () { els.copyMsg.textContent = ''; }, 4000);
+    }
+
+    function fallbackCopy(text) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    els.copyBtn.addEventListener('click', function () {
+      var text = els.shareLine.textContent;
+      var done = function (ok) {
+        if (ok) showCopyMsg('복사됐어요', false);
+        else showCopyMsg('복사가 안 되면 문장을 길게 눌러 선택해 주세요', true);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text)); });
+      } else {
+        done(fallbackCopy(text));
+      }
+    });
+
+    els.clearBtn.addEventListener('click', function () {
+      amountInputs.forEach(function (el) { el.value = ''; });
+      els.giftCount.value = '';
+      els.copyMsg.textContent = '';
+      update();
+      try { els.salary.focus(); } catch (e) {}
+    });
+
+    /* 월말 점검 체크리스트 (localStorage: 이번 달 키) */
+    var boxes = Array.prototype.slice.call(document.querySelectorAll('#checklist input[type="checkbox"]'));
+    var checkState = {};
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      var parsed = raw ? JSON.parse(raw) : {};
+      if (parsed && typeof parsed === 'object') checkState = parsed;
+    } catch (e) { checkState = {}; }
+
+    function saveChecks() {
+      try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(checkState)); } catch (e) {}
+    }
+
+    function renderChecks() {
+      var n = 0;
+      boxes.forEach(function (box) {
+        var on = !!checkState[box.getAttribute('data-idx')];
+        box.checked = on;
+        if (on) n++;
+      });
+      els.checkProgress.textContent = n + ' / ' + boxes.length;
+    }
+
+    boxes.forEach(function (box) {
+      box.addEventListener('change', function () {
+        var k = box.getAttribute('data-idx');
+        if (box.checked) checkState[k] = true;
+        else delete checkState[k];
+        saveChecks();
+        renderChecks();
+      });
+    });
+
+    els.checkReset.addEventListener('click', function () {
+      checkState = {};
+      saveChecks();
+      renderChecks();
+    });
+
+    renderChecks();
+    update();
+  }
+
+  if (typeof document !== 'undefined' && document.getElementById) {
+    init();
+  } else if (typeof globalThis !== 'undefined') {
+    globalThis.__calc = api;
+  }
+})();
+</script>
+</body>
+</html>
