@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" content="#f4f3ee">
+<meta name="theme-color" content="#F2F4F6">
 <meta name="description" content="월 실수령액을 넣으면 고정비·구독·생활비·저축 비율과 선물 예산을 1분 만에 계산해 주는 무료 계산기. 설치 없이 브라우저에서 바로 써요.">
 <title>고정비·구독·선물 예산 1분 계산기</title>
 <meta name="robots" content="index,follow">
@@ -33,168 +33,283 @@
   }
 }
 </script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232e6b55'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3E%E2%82%A9%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233182f6'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3E%E2%82%A9%3C/text%3E%3C/svg%3E">
 <style>
   :root {
-    --bg: #f4f3ee;
-    --card: #ffffff;
-    --text: #1b1b1a;
-    --muted: #6d6b66;
-    --line: #e3e0d9;
-    --line-soft: #f0eee8;
-    --soft: #f7f6f2;
-    --accent: #2e6b55;
-    --accent-dark: #245445;
-    --danger: #bd4638;
-    --c-fixed: #2e6b55;
-    --c-sub: #c07a2c;
-    --c-living: #4a6fa5;
-    --c-saving: #6f5aa8;
-    --c-left: #d8d5cd;
-    --radius: 14px;
+    /* Toss Design System palette */
+    --bg: #f2f4f6;
+    --surface: #ffffff;
+    --surface-2: #f2f4f6;
+    --field: #f9fafb;
+    --ink: #191f28;
+    --ink-2: #4e5968;
+    --muted: #8b95a1;
+    --line: #e5e8eb;
+    --line-strong: #d1d6db;
+    --accent: #3182f6;
+    --accent-strong: #1b64da;
+    --accent-soft: #e8f3ff;
+    --accent-line: #cfe4ff;
+    --accent-ring: rgba(49, 130, 246, .18);
+    --danger: #f04452;
+    --danger-soft: #ffeef0;
+    --danger-line: #ffd0d5;
+    --success: #00b37e;
+    --success-soft: #e8faf3;
+    --c-fixed: #3182f6;
+    --c-sub: #7c5cfc;
+    --c-living: #00b8a9;
+    --c-saving: #00c471;
+    --c-gift: #f04452;
+    --c-left: #d1d6db;
+    --radius: 22px;
+    --shadow: 0 2px 12px rgba(25, 31, 40, .04);
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
   body {
     margin: 0;
     background: var(--bg);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    color: var(--ink);
+    font-family: 'Pretendard', 'Pretendard Variable', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
     font-size: 16px;
     line-height: 1.55;
+    letter-spacing: -.01em;
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
-  main { max-width: 600px; margin: 0 auto; padding: 28px 16px 48px; }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 16px 16px 56px; }
 
-  .top { padding: 4px 4px 18px; }
-  .kicker { font-size: 12px; font-weight: 700; color: var(--accent); letter-spacing: .04em; margin: 0 0 10px; }
-  h1 { font-size: 26px; line-height: 1.3; letter-spacing: -.02em; margin: 0 0 10px; font-weight: 700; }
-  .lead { margin: 0; color: var(--muted); font-size: 14.5px; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 4px 2px 16px; }
+  .brand { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink); font-size: 14px; font-weight: 800; letter-spacing: -.02em; }
+  .brand-mark { width: 30px; height: 30px; border-radius: 9px; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 15px; font-weight: 800; flex: none; box-shadow: 0 4px 10px -4px rgba(49, 130, 246, .45); }
+  .top-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 12px; border-radius: 10px; font-size: 13.5px; font-weight: 700; color: var(--accent-strong); text-decoration: none; }
+  .top-link:hover { background: var(--accent-soft); }
 
+  .layout {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "hero" "inputs" "summary" "gift" "check" "share" "promo";
+  }
+
+  /* ---------- Hero ---------- */
+  .hero { grid-area: hero; padding: 6px 2px 4px; }
+  .badge { display: inline-flex; align-items: center; gap: 7px; background: var(--accent-soft); color: var(--accent-strong); border: 1px solid var(--accent-line); font-size: 12.5px; font-weight: 700; padding: 6px 12px; border-radius: 99px; letter-spacing: -.01em; }
+  .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex: none; }
+  h1 { font-size: clamp(28px, 7.2vw, 40px); line-height: 1.24; letter-spacing: -.035em; margin: 14px 0 10px; font-weight: 800; color: var(--ink); }
+  h1 .h1-accent { color: var(--accent); }
+  .lead { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.65; letter-spacing: -.01em; word-break: keep-all; max-width: 520px; }
+
+  /* ---------- Cards ---------- */
   .card {
-    background: var(--card);
+    background: var(--surface);
     border: 1px solid var(--line);
     border-radius: var(--radius);
-    padding: 18px 16px;
-    margin-top: 14px;
+    padding: 20px 18px;
+    box-shadow: var(--shadow);
   }
-  h2 { font-size: 16px; margin: 0 0 14px; letter-spacing: -.01em; font-weight: 700; }
-  .desc { font-size: 13.5px; color: var(--muted); margin: -6px 0 14px; }
+  .section-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .step { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--accent-soft); color: var(--accent-strong); font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  h2 { font-size: 17px; line-height: 1.4; margin: 0; letter-spacing: -.025em; font-weight: 800; color: var(--ink); }
+  .desc { font-size: 13.5px; color: var(--muted); margin: -4px 0 14px; line-height: 1.6; word-break: keep-all; }
 
-  .field { margin-bottom: 12px; }
-  .field > label { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 6px; }
-  .input-wrap { position: relative; display: flex; align-items: center; }
-  .input-wrap input {
+  /* ---------- Salary + category inputs ---------- */
+  .salary-box { background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: 14px; padding: 14px; margin-bottom: 8px; }
+  .salary-box > label { display: block; font-size: 13px; font-weight: 700; color: var(--accent-strong); margin-bottom: 7px; }
+  .salary-input { position: relative; display: flex; align-items: center; }
+  .salary-input input {
     width: 100%;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: #fff;
-    color: var(--text);
-    padding: 11px 38px 11px 11px;
+    height: 56px;
+    border: 1px solid var(--accent-line);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--ink);
+    padding: 0 42px 0 14px;
     font: inherit;
-    font-size: 16px;
-    font-weight: 600;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -.03em;
     text-align: right;
     font-variant-numeric: tabular-nums;
     -webkit-appearance: none;
     appearance: none;
+    transition: border-color .15s ease, box-shadow .15s ease;
   }
-  .input-wrap .unit { position: absolute; right: 11px; font-size: 13.5px; color: var(--muted); pointer-events: none; }
-  .input-wrap input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(46, 107, 85, .14); }
-  .field.salary { margin-bottom: 6px; }
-  .field.salary > label { font-size: 14px; }
-  .field.salary .input-wrap input { font-size: 22px; padding: 13px 40px 13px 13px; }
-  .hint { font-size: 12.5px; color: var(--muted); margin: 6px 0 0; }
+  .salary-input .unit { position: absolute; right: 14px; font-size: 14px; font-weight: 600; color: var(--muted); pointer-events: none; }
+  .salary-input input:hover { border-color: var(--line-strong); }
+  .salary-input input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-ring); }
+  .hint { font-size: 12.5px; color: var(--muted); margin: 7px 0 0; }
 
-  .cat-list { border-top: 1px solid var(--line); }
-  .cat { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--line-soft); }
+  .cat-list { border-top: 1px solid var(--line); margin-top: 14px; }
+  .cat-list.no-top { border-top: 0; margin-top: 0; }
+  .cat { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .cat:last-child { border-bottom: 0; padding-bottom: 2px; }
   .cat > label { flex: 1; min-width: 0; cursor: pointer; }
-  .cat-name { font-size: 14.5px; font-weight: 600; display: flex; align-items: center; gap: 7px; }
-  .cat-hint { font-size: 12px; color: var(--muted); display: block; margin-top: 1px; }
-  .cat .input-wrap { width: 152px; flex: none; }
-  .cat .input-wrap input { padding: 9px 31px 9px 9px; font-size: 15.5px; }
-  .cat .input-wrap .unit { right: 10px; font-size: 13px; }
+  .cat-name { font-size: 14.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; color: var(--ink); }
+  .cat-hint { font-size: 12px; color: var(--muted); display: block; margin-top: 2px; letter-spacing: -.005em; }
+  .cat .input-wrap { position: relative; display: flex; align-items: center; width: 162px; flex: none; }
+  .cat .input-wrap input {
+    width: 100%;
+    height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--field);
+    color: var(--ink);
+    padding: 0 30px 0 10px;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .cat .input-wrap .unit { position: absolute; right: 11px; font-size: 13px; color: var(--muted); pointer-events: none; }
+  .cat .input-wrap input:hover { border-color: var(--line-strong); background: #fff; }
+  .cat .input-wrap input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-ring); }
   .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
 
-  .result { margin-top: 14px; background: var(--soft); border-radius: 12px; padding: 14px; }
-  .result-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-  .result-label { font-size: 12.5px; color: var(--muted); margin: 0; }
-  .result-big { font-size: 26px; font-weight: 700; letter-spacing: -.02em; margin: 2px 0 0; font-variant-numeric: tabular-nums; }
+  /* ---------- Summary ---------- */
+  .summary-wrap { grid-area: summary; align-self: start; }
+  .summary { padding: 20px 18px; }
+  .summary-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .eyebrow { margin: 0; font-size: 12.5px; font-weight: 700; color: var(--muted); letter-spacing: -.005em; }
+  .live-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: var(--accent-strong); background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: 99px; padding: 3px 8px; }
+  .live-pill::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+  .summary-main { margin-top: 8px; }
+  .result-big { font-size: clamp(32px, 9.5vw, 40px); line-height: 1.12; font-weight: 800; letter-spacing: -.04em; margin: 0; font-variant-numeric: tabular-nums; color: var(--ink); word-break: keep-all; }
   .result-big.over { color: var(--danger); }
-  .result-sub { font-size: 12.5px; color: var(--muted); margin: 0 0 4px; text-align: right; }
-  .stack { display: flex; height: 12px; border-radius: 99px; overflow: hidden; background: #e9e6df; margin: 14px 0 0; }
-  .seg { height: 100%; width: 0; transition: width .18s ease; }
-  .rows { list-style: none; margin: 10px 0 0; padding: 0; }
-  .row { display: grid; grid-template-columns: 1fr auto auto; align-items: center; column-gap: 8px; padding: 6px 0 0; }
-  .row-name { font-size: 13.5px; display: flex; align-items: center; gap: 7px; color: #3a3936; }
-  .row-amt { font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .row-pct { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 42px; text-align: right; }
-  .row-bar { grid-column: 1 / -1; height: 4px; border-radius: 99px; background: #e9e6df; overflow: hidden; margin-top: 5px; }
-  .row-bar i { display: block; height: 100%; width: 0; border-radius: 99px; transition: width .18s ease; }
-  .note { margin: 10px 0 0; font-size: 12.5px; color: var(--danger); line-height: 1.5; }
+  .result-sub { display: inline-block; font-size: 12.5px; font-weight: 600; color: var(--muted); margin: 8px 0 0; background: var(--surface-2); border-radius: 99px; padding: 4px 10px; }
 
-  .gift-out { margin-top: 4px; background: var(--soft); border-radius: 12px; padding: 14px; }
+  .stack { display: flex; height: 12px; border-radius: 99px; overflow: hidden; background: #e5e8eb; margin: 16px 0 0; }
+  .seg { height: 100%; width: 0; transition: width .22s ease; box-shadow: inset -1.5px 0 0 #fff; }
+  .seg:last-child { box-shadow: none; }
+
+  .chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+  .chip { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+  .chip-k { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+  .chip strong { display: block; margin-top: 3px; font-size: 15px; font-weight: 800; letter-spacing: -.02em; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chip.highlight { background: var(--accent-soft); border-color: var(--accent-line); }
+  .chip.highlight strong { color: var(--accent-strong); }
+  .chip.highlight.over { background: var(--danger-soft); border-color: var(--danger-line); }
+  .chip.highlight.over strong { color: var(--danger); }
+
+  .rows { list-style: none; margin: 16px 0 0; padding: 16px 0 0; border-top: 1px solid var(--line); display: grid; gap: 12px; }
+  .row { display: grid; grid-template-columns: 1fr auto auto; align-items: baseline; column-gap: 8px; }
+  .row-name { font-size: 13.5px; display: flex; align-items: center; gap: 7px; color: var(--ink-2); font-weight: 600; }
+  .row-amt { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .row-pct { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 40px; text-align: right; }
+  .row-bar { grid-column: 1 / -1; height: 4px; border-radius: 99px; background: #e5e8eb; overflow: hidden; margin-top: 6px; }
+  .row-bar i { display: block; height: 100%; width: 0; border-radius: 99px; transition: width .22s ease; }
+  .note { margin: 12px 0 0; font-size: 12.5px; color: var(--danger); line-height: 1.55; background: var(--danger-soft); border: 1px solid var(--danger-line); border-radius: 10px; padding: 9px 11px; }
+  .note[hidden] { display: none; }
+
+  /* ---------- Gift ---------- */
+  .gift-out { margin-top: 14px; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
   .gift-total { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-  .gift-total span { font-size: 13px; color: var(--muted); }
-  .gift-total strong { font-size: 22px; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
-  .gift-bar { height: 8px; border-radius: 99px; background: #e9e6df; overflow: hidden; margin: 10px 0 0; display: none; }
+  .gift-total span { font-size: 13px; font-weight: 600; color: var(--muted); }
+  .gift-total strong { font-size: 24px; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .gift-bar { height: 8px; border-radius: 99px; background: #e5e8eb; overflow: hidden; margin: 12px 0 0; display: none; }
   .gift-bar.show { display: block; }
-  .gift-bar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 99px; transition: width .18s ease; }
+  .gift-bar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 99px; transition: width .22s ease; }
   .gift-bar i.over { background: var(--danger); }
-  .gift-lines { margin: 8px 0 0; font-size: 13px; color: #3a3936; line-height: 1.55; }
+  .gift-lines { margin: 9px 0 0; font-size: 13px; color: var(--ink-2); line-height: 1.6; }
   .gift-lines .warn { color: var(--danger); }
+  #gift-warn { color: var(--danger); font-weight: 600; }
+  #gift-warn[hidden] { display: none; }
 
-  .checklist { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-  .checklist li { border-bottom: 1px solid var(--line-soft); }
-  .checklist label { display: flex; gap: 10px; align-items: flex-start; padding: 11px 2px; font-size: 14.5px; cursor: pointer; }
-  .checklist input { width: 20px; height: 20px; margin: 1px 0 0; flex: none; accent-color: var(--accent); }
-  .checklist input:checked + span { color: #9c9990; }
-  .check-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
-  #check-progress { font-size: 13px; color: var(--muted); margin: 0; font-variant-numeric: tabular-nums; }
-
-  .share-box {
-    background: var(--soft);
-    border-radius: 12px;
-    padding: 12px 14px;
-    font-size: 14px;
-    line-height: 1.55;
-    word-break: keep-all;
-    overflow-wrap: anywhere;
-    -webkit-user-select: all;
-    user-select: all;
+  /* ---------- Checklist ---------- */
+  .checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .checklist label { display: flex; gap: 11px; align-items: flex-start; padding: 11px 12px; min-height: 46px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 14px; cursor: pointer; transition: border-color .15s ease, background .15s ease; }
+  .checklist label:hover { border-color: var(--line-strong); background: var(--field); }
+  .checklist input {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 22px; height: 22px; margin: 0; flex: none;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 7px;
+    background: var(--field);
+    cursor: pointer;
+    transition: background .15s ease, border-color .15s ease, box-shadow .15s ease;
   }
-  .share-actions { display: flex; align-items: center; gap: 4px; margin-top: 10px; flex-wrap: wrap; }
+  .checklist input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-ring); }
+  .checklist input:checked { background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 14px 14px no-repeat; border-color: var(--accent); }
+  .checklist input:checked + span { color: var(--muted); }
+  .checklist li:has(input:checked) label { background: var(--accent-soft); border-color: var(--accent-line); }
+  .check-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; gap: 8px; }
+  #check-progress { font-size: 12.5px; font-weight: 700; color: var(--accent-strong); background: var(--accent-soft); border-radius: 99px; padding: 4px 10px; margin: 0; font-variant-numeric: tabular-nums; }
+
+  /* ---------- Share ---------- */
+  .share-box { background: var(--bg); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 12px; padding: 14px 16px; font-size: 14.5px; line-height: 1.65; word-break: keep-all; overflow-wrap: anywhere; -webkit-user-select: all; user-select: all; color: var(--ink-2); }
+  .share-actions { display: flex; align-items: center; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
   .btn {
-    border: 0; border-radius: 10px; background: var(--accent); color: #fff;
-    font: inherit; font-weight: 600; font-size: 14.5px; padding: 11px 16px; cursor: pointer;
+    border: 0; border-radius: 12px; background: var(--accent); color: #fff;
+    font: inherit; font-weight: 700; font-size: 15px; min-height: 48px; padding: 0 20px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
+    box-shadow: 0 6px 16px -8px rgba(49, 130, 246, .5);
+    transition: background .15s ease, transform .1s ease, box-shadow .15s ease;
   }
-  .btn:active { background: var(--accent-dark); }
-  .btn:focus-visible, .btn-text:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .btn:disabled { background: #c9c6be; cursor: default; }
-  .btn-text {
-    border: 0; background: none; font: inherit; font-size: 13px; color: var(--muted);
-    padding: 9px 8px; cursor: pointer; text-decoration: underline; text-underline-offset: 2px;
-  }
-  .copy-msg { font-size: 12.5px; color: var(--accent); min-height: 1em; padding-left: 4px; }
+  .btn:hover { background: var(--accent-strong); }
+  .btn:active { transform: translateY(1px); }
+  .btn:focus-visible { outline: none; box-shadow: 0 0 0 4px var(--accent-ring); }
+  .btn:disabled { background: #e5e8eb; color: #8b95a1; box-shadow: none; cursor: not-allowed; }
+  .btn-text { border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); min-height: 44px; padding: 0 12px; border-radius: 10px; cursor: pointer; }
+  .btn-text:hover { color: var(--ink-2); background: var(--surface-2); }
+  .btn-text:focus-visible { outline: none; box-shadow: 0 0 0 4px var(--accent-ring); }
+  .copy-msg { font-size: 12.5px; font-weight: 700; color: var(--success); min-height: 1em; padding-left: 4px; }
   .copy-msg.err { color: var(--danger); }
 
+  /* ---------- Promo / data ---------- */
   .slots { display: grid; gap: 10px; }
-  .slot { border: 1px dashed #cfccc3; border-radius: 12px; padding: 13px; background: #fbfaf7; }
+  .slot { display: block; border: 1px solid var(--line); border-radius: 16px; padding: 16px; background: var(--surface); }
+  .slot-link { border-color: var(--accent-line); background: var(--accent-soft); text-decoration: none; color: inherit; transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease; }
+  .slot-link:hover { border-color: var(--accent); box-shadow: 0 10px 24px -18px rgba(49, 130, 246, .5); }
+  .slot-link:focus-visible { outline: none; box-shadow: 0 0 0 4px var(--accent-ring); }
   .slot-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-  .slot-name { font-size: 14px; font-weight: 600; line-height: 1.4; }
-  .badge { flex: none; font-size: 11px; font-weight: 700; color: #716e66; background: #e9e6de; border-radius: 99px; padding: 3px 8px; white-space: nowrap; }
-  .slot-note { font-size: 12.5px; color: var(--muted); margin: 6px 0 0; line-height: 1.5; }
-  .slot-link { display: block; text-decoration: none; color: inherit; border-style: solid; border-color: var(--line); }
-  .slot-link:hover { border-color: var(--accent); }
-  .slot-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .slot-link .badge { color: #fff; background: var(--accent); }
-  .slot-go { display: inline-block; margin-top: 9px; font-size: 13px; font-weight: 700; color: var(--accent); }
-  .fine { font-size: 12px; color: #8b8880; line-height: 1.6; margin: 12px 0 0; }
-  footer { font-size: 12px; color: #8b8880; padding: 18px 4px 0; line-height: 1.6; }
+  .slot-name { font-size: 15px; font-weight: 800; line-height: 1.4; letter-spacing: -.02em; color: var(--ink); }
+  .pill-badge { flex: none; font-size: 11px; font-weight: 700; border-radius: 99px; padding: 4px 9px; white-space: nowrap; }
+  .badge-free { background: var(--accent); color: #fff; }
+  .badge-wait { background: var(--surface-2); color: var(--muted); }
+  .slot-note { font-size: 13px; color: var(--muted); margin: 7px 0 0; line-height: 1.55; word-break: keep-all; }
+  .slot-go { display: inline-flex; align-items: center; gap: 4px; margin-top: 12px; font-size: 13.5px; font-weight: 800; color: var(--accent-strong); }
+  .slot-reserved { border-style: dashed; border-color: var(--line-strong); background: var(--field); }
+  .slot-reserved .slot-name { color: var(--ink-2); }
+  .fine { font-size: 12px; color: var(--muted); line-height: 1.65; margin: 14px 0 0; word-break: keep-all; }
+  footer { font-size: 12px; color: var(--muted); padding: 22px 4px 0; line-height: 1.7; text-align: center; }
 
-  @media (max-width: 360px) {
-    .cat .input-wrap { width: 128px; }
-    h1 { font-size: 23px; }
+  /* ---------- Desktop ---------- */
+  @media (min-width: 920px) {
+    .wrap { padding: 28px 24px 72px; }
+    .topbar { padding-bottom: 22px; }
+    .layout {
+      grid-template-columns: minmax(0, 1fr) 400px;
+      grid-template-areas:
+        "hero summary"
+        "inputs summary"
+        "gift summary"
+        "check summary"
+        "share summary"
+        "promo summary";
+      column-gap: 24px;
+      row-gap: 18px;
+      align-items: start;
+    }
+    .hero { padding: 10px 2px 2px; }
+    .summary-wrap { position: sticky; top: 24px; }
+    .card { padding: 24px; }
+    .summary { padding: 22px; }
+  }
+
+  @media (max-width: 380px) {
+    .cat .input-wrap { width: 134px; }
+    .cat-name { font-size: 14px; }
+    h1 { font-size: 26px; }
+    .result-big { font-size: 30px; }
+  }
+  @media (pointer: coarse) {
+    .helper-touch { min-height: 44px; }
   }
   @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; }
@@ -202,73 +317,84 @@
 </style>
 </head>
 <body>
-<main>
-  <header class="top">
-    <p class="kicker">무료 계산기 · 설치 없음</p>
-    <h1>고정비·구독·선물 예산<br>1분 계산기</h1>
-    <p class="lead">월 실수령액을 넣으면 어디로 얼마나 나가는지 비율로 보여줘요. 입력한 금액은 서버로 보내지 않고 이 브라우저에서만 계산해요.</p>
-  </header>
+<div class="wrap">
+  <nav class="topbar" aria-label="상단">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">₩</span>직장인 예산 계산기</a>
+    <a class="top-link" href="sample.html">무료 샘플 보기 <span aria-hidden="true">→</span></a>
+  </nav>
 
-  <section class="card" aria-labelledby="s1-title">
-    <h2 id="s1-title">1. 월급은 어디로 가나</h2>
-    <div class="field salary">
-      <label for="salary">월 실수령액</label>
-      <div class="input-wrap">
-        <input id="salary" class="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="salary-hint">
-        <span class="unit">원</span>
-      </div>
-      <p class="hint" id="salary-hint">세후 통장에 들어오는 금액</p>
-    </div>
+  <div class="layout">
+    <header class="hero">
+      <span class="badge"><span class="badge-dot" aria-hidden="true"></span>무료 계산기 · 설치 없음</span>
+      <h1>고정비·구독·선물 예산<br><span class="h1-accent">1분 계산기</span></h1>
+      <p class="lead">월 실수령액을 넣으면 어디로 얼마나 나가는지 비율로 보여줘요. 입력한 금액은 서버로 보내지 않고 이 브라우저에서만 계산해요.</p>
+    </header>
 
-    <div class="cat-list">
-      <div class="cat">
-        <label for="fixed">
-          <span class="cat-name"><span class="dot" style="background:var(--c-fixed)"></span>고정비</span>
-          <span class="cat-hint">월세·관리비·통신·교통·보험</span>
-        </label>
-        <div class="input-wrap">
-          <input id="fixed" class="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+    <section class="card inputs" aria-labelledby="s1-title">
+      <div class="section-head">
+        <span class="step" aria-hidden="true">1</span>
+        <h2 id="s1-title">월급은 어디로 가나</h2>
+      </div>
+      <div class="salary-box">
+        <label for="salary">월 실수령액</label>
+        <div class="salary-input">
+          <input id="salary" class="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="salary-hint">
           <span class="unit">원</span>
         </div>
+        <p class="hint" id="salary-hint">세후 통장에 들어오는 금액</p>
       </div>
-      <div class="cat">
-        <label for="subscription">
-          <span class="cat-name"><span class="dot" style="background:var(--c-sub)"></span>구독</span>
-          <span class="cat-hint">OTT·음악·멤버십</span>
-        </label>
-        <div class="input-wrap">
-          <input id="subscription" class="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
-          <span class="unit">원</span>
-        </div>
-      </div>
-      <div class="cat">
-        <label for="living">
-          <span class="cat-name"><span class="dot" style="background:var(--c-living)"></span>생활비</span>
-          <span class="cat-hint">식비·카페·약속</span>
-        </label>
-        <div class="input-wrap">
-          <input id="living" class="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
-          <span class="unit">원</span>
-        </div>
-      </div>
-      <div class="cat">
-        <label for="saving">
-          <span class="cat-name"><span class="dot" style="background:var(--c-saving)"></span>저축</span>
-          <span class="cat-hint">적금·청약·비상금</span>
-        </label>
-        <div class="input-wrap">
-          <input id="saving" class="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
-          <span class="unit">원</span>
-        </div>
-      </div>
-    </div>
 
-    <div class="result" aria-live="polite">
-      <div class="result-head">
-        <div>
-          <p class="result-label">이번 달 남는 돈</p>
-          <p class="result-big" id="leftover">—</p>
+      <div class="cat-list">
+        <div class="cat">
+          <label for="fixed">
+            <span class="cat-name"><span class="dot" style="background:var(--c-fixed)"></span>고정비</span>
+            <span class="cat-hint">월세·관리비·통신·교통·보험</span>
+          </label>
+          <div class="input-wrap">
+            <input id="fixed" class="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+            <span class="unit">원</span>
+          </div>
         </div>
+        <div class="cat">
+          <label for="subscription">
+            <span class="cat-name"><span class="dot" style="background:var(--c-sub)"></span>구독</span>
+            <span class="cat-hint">OTT·음악·멤버십</span>
+          </label>
+          <div class="input-wrap">
+            <input id="subscription" class="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+            <span class="unit">원</span>
+          </div>
+        </div>
+        <div class="cat">
+          <label for="living">
+            <span class="cat-name"><span class="dot" style="background:var(--c-living)"></span>생활비</span>
+            <span class="cat-hint">식비·카페·약속</span>
+          </label>
+          <div class="input-wrap">
+            <input id="living" class="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+            <span class="unit">원</span>
+          </div>
+        </div>
+        <div class="cat">
+          <label for="saving">
+            <span class="cat-name"><span class="dot" style="background:var(--c-saving)"></span>저축</span>
+            <span class="cat-hint">적금·청약·비상금</span>
+          </label>
+          <div class="input-wrap">
+            <input id="saving" class="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+            <span class="unit">원</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="card summary summary-wrap" aria-label="이번 달 예산 요약">
+      <div class="summary-top">
+        <p class="eyebrow">이번 달 남는 돈</p>
+        <span class="live-pill">자동 계산</span>
+      </div>
+      <div class="summary-main" aria-live="polite">
+        <p class="result-big" id="leftover">—</p>
         <p class="result-sub" id="leftover-note">월 실수령액을 넣어 주세요</p>
       </div>
       <div class="stack" role="img" aria-label="실수령액 대비 지출 비율 막대">
@@ -278,6 +404,26 @@
         <span class="seg" id="seg-saving" style="background:var(--c-saving)"></span>
         <span class="seg" id="seg-left" style="background:var(--c-left)"></span>
       </div>
+
+      <div class="chips" aria-label="한눈에 보기">
+        <div class="chip">
+          <span class="chip-k"><span class="dot" style="background:var(--c-fixed)"></span>월 고정비</span>
+          <strong id="chip-fixed">—</strong>
+        </div>
+        <div class="chip">
+          <span class="chip-k"><span class="dot" style="background:var(--c-sub)"></span>구독</span>
+          <strong id="chip-sub">—</strong>
+        </div>
+        <div class="chip">
+          <span class="chip-k"><span class="dot" style="background:var(--c-gift)"></span>선물</span>
+          <strong id="chip-gift">—</strong>
+        </div>
+        <div class="chip highlight" id="chip-left-wrap">
+          <span class="chip-k"><span class="dot" style="background:var(--c-left)"></span>남는 돈</span>
+          <strong id="chip-left">—</strong>
+        </div>
+      </div>
+
       <ul class="rows">
         <li class="row">
           <span class="row-name"><span class="dot" style="background:var(--c-fixed)"></span>고정비</span>
@@ -305,99 +451,110 @@
         </li>
       </ul>
       <p class="note" id="summary-note" hidden></p>
-    </div>
-  </section>
+    </aside>
 
-  <section class="card" aria-labelledby="s2-title">
-    <h2 id="s2-title">2. 선물 예산</h2>
-    <p class="desc">선물은 예산을 먼저 정하면 초과가 줄어요. 사람 수와 1인당 단가를 넣어 보세요.</p>
-    <div class="cat-list" style="border-top:0">
-      <div class="cat">
-        <label for="gift-count">
-          <span class="cat-name">선물할 인원</span>
-          <span class="cat-hint">이번 달에 선물할 사람 수</span>
-        </label>
-        <div class="input-wrap">
-          <input id="gift-count" class="count" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
-          <span class="unit">명</span>
+    <section class="card gift" aria-labelledby="s2-title">
+      <div class="section-head">
+        <span class="step" aria-hidden="true">2</span>
+        <h2 id="s2-title">선물 예산</h2>
+      </div>
+      <p class="desc">선물은 예산을 먼저 정하면 초과가 줄어요. 사람 수와 1인당 단가를 넣어 보세요.</p>
+      <div class="cat-list no-top">
+        <div class="cat">
+          <label for="gift-count">
+            <span class="cat-name">선물할 인원</span>
+            <span class="cat-hint">이번 달에 선물할 사람 수</span>
+          </label>
+          <div class="input-wrap">
+            <input id="gift-count" class="count" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+            <span class="unit">명</span>
+          </div>
+        </div>
+        <div class="cat">
+          <label for="gift-unit">
+            <span class="cat-name">1인당 예산</span>
+            <span class="cat-hint">한 명에게 쓸 금액</span>
+          </label>
+          <div class="input-wrap">
+            <input id="gift-unit" class="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+            <span class="unit">원</span>
+          </div>
         </div>
       </div>
-      <div class="cat">
-        <label for="gift-unit">
-          <span class="cat-name">1인당 예산</span>
-          <span class="cat-hint">한 명에게 쓸 금액</span>
-        </label>
-        <div class="input-wrap">
-          <input id="gift-unit" class="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
-          <span class="unit">원</span>
+      <div class="gift-out" aria-live="polite">
+        <div class="gift-total">
+          <span>총 선물 예산</span>
+          <strong id="gift-total">0원</strong>
+        </div>
+        <div class="gift-bar" id="gift-bar" role="img" aria-label="이번 달 남는 돈 대비 선물 예산 막대">
+          <i id="gift-bar-fill"></i>
+        </div>
+        <p class="gift-lines" id="gift-lines">인원과 1인당 예산을 넣어 주세요</p>
+        <p class="gift-lines" id="gift-warn" hidden></p>
+      </div>
+    </section>
+
+    <section class="card check" aria-labelledby="s3-title">
+      <div class="section-head">
+        <span class="step" aria-hidden="true">3</span>
+        <h2 id="s3-title">월말 점검 체크리스트</h2>
+      </div>
+      <p class="desc">이번 달 말에 하나씩 확인해 보세요. 체크한 내용은 이 기기에만 저장돼요.</p>
+      <ul class="checklist" id="checklist">
+        <li><label><input type="checkbox" data-idx="0"><span>이번 달 카드값·고정비 빠져나간 내역을 맞춰봤나</span></label></li>
+        <li><label><input type="checkbox" data-idx="1"><span>안 쓰는 구독 서비스 하나는 해지했나</span></label></li>
+        <li><label><input type="checkbox" data-idx="2"><span>다음 달 선물·경조사 일정에 예산을 먼저 적어뒀나</span></label></li>
+        <li><label><input type="checkbox" data-idx="3"><span>적금·청약 자동이체가 빠짐없이 들어갔나</span></label></li>
+        <li><label><input type="checkbox" data-idx="4"><span>환불 기한 남은 결제나 안 쓴 물건이 있나 확인했나</span></label></li>
+        <li><label><input type="checkbox" data-idx="5"><span>다음 달에 줄일 고정비 한 가지를 정했나</span></label></li>
+      </ul>
+      <div class="check-foot">
+        <p id="check-progress">0 / 6</p>
+        <button type="button" class="btn-text" id="check-reset">이번 달 체크 지우기</button>
+      </div>
+    </section>
+
+    <section class="card share" aria-labelledby="s4-title">
+      <div class="section-head">
+        <span class="step" aria-hidden="true">4</span>
+        <h2 id="s4-title">결과 한 줄 복사</h2>
+      </div>
+      <div class="share-box" id="share-line">월 실수령액을 넣으면 여기에 한 줄 요약이 나와요.</div>
+      <div class="share-actions">
+        <button type="button" class="btn" id="copy-btn" disabled>한 줄 복사</button>
+        <button type="button" class="btn-text" id="clear-btn">금액 지우기</button>
+        <span class="copy-msg" id="copy-msg" role="status" aria-live="polite"></span>
+      </div>
+      <p class="hint">스레드·카톡에 붙여넣어 쓰세요. 금액을 바꾸면 문장도 같이 바뀌어요.</p>
+    </section>
+
+    <section class="card promo" aria-labelledby="s5-title">
+      <div class="section-head">
+        <h2 id="s5-title">자료</h2>
+      </div>
+      <div class="slots">
+        <a class="slot slot-link" href="sample.html" data-slot="kit-sample">
+          <div class="slot-top">
+            <span class="slot-name">직장인 자동화 생존 키트 · 무료 샘플</span>
+            <span class="pill-badge badge-free">무료로 보기</span>
+          </div>
+          <p class="slot-note">반복 업무 자동화 후보 찾기 체크리스트와 본편 1장 답장 프롬프트 맛보기</p>
+          <span class="slot-go">무료 샘플 열기 <span aria-hidden="true">→</span></span>
+        </a>
+        <div class="slot slot-reserved" data-slot="partner-link" aria-disabled="true">
+          <div class="slot-top">
+            <span class="slot-name">생활비·구독 정리 추천 자료</span>
+            <span class="pill-badge badge-wait">연결 대기</span>
+          </div>
+          <p class="slot-note">추후 제휴·판매 링크 자리예요. 링크가 준비되면 이 자리에서 열려요.</p>
         </div>
       </div>
-    </div>
-    <div class="gift-out" aria-live="polite" style="margin-top:12px">
-      <div class="gift-total">
-        <span>총 선물 예산</span>
-        <strong id="gift-total">0원</strong>
-      </div>
-      <div class="gift-bar" id="gift-bar" role="img" aria-label="이번 달 남는 돈 대비 선물 예산 막대">
-        <i id="gift-bar-fill"></i>
-      </div>
-      <p class="gift-lines" id="gift-lines">인원과 1인당 예산을 넣어 주세요</p>
-      <p class="gift-lines" id="gift-warn" hidden></p>
-    </div>
-  </section>
+      <p class="fine">이 계산기는 입력한 금액을 저장하거나 서버로 보내지 않아요. 체크리스트만 이 브라우저에 저장돼요. 추천 링크가 연결되면 제휴 링크를 통해 일정 수수료를 받을 수 있어요.</p>
+    </section>
 
-  <section class="card" aria-labelledby="s3-title">
-    <h2 id="s3-title">3. 월말 점검 체크리스트</h2>
-    <p class="desc">이번 달 말에 하나씩 확인해 보세요. 체크한 내용은 이 기기에만 저장돼요.</p>
-    <ul class="checklist" id="checklist">
-      <li><label><input type="checkbox" data-idx="0"><span>이번 달 카드값·고정비 빠져나간 내역을 맞춰봤나</span></label></li>
-      <li><label><input type="checkbox" data-idx="1"><span>안 쓰는 구독 서비스 하나는 해지했나</span></label></li>
-      <li><label><input type="checkbox" data-idx="2"><span>다음 달 선물·경조사 일정에 예산을 먼저 적어뒀나</span></label></li>
-      <li><label><input type="checkbox" data-idx="3"><span>적금·청약 자동이체가 빠짐없이 들어갔나</span></label></li>
-      <li><label><input type="checkbox" data-idx="4"><span>환불 기한 남은 결제나 안 쓴 물건이 있나 확인했나</span></label></li>
-      <li><label><input type="checkbox" data-idx="5"><span>다음 달에 줄일 고정비 한 가지를 정했나</span></label></li>
-    </ul>
-    <div class="check-foot">
-      <p id="check-progress">0 / 6</p>
-      <button type="button" class="btn-text" id="check-reset">이번 달 체크 지우기</button>
-    </div>
-  </section>
-
-  <section class="card" aria-labelledby="s4-title">
-    <h2 id="s4-title">4. 결과 한 줄 복사</h2>
-    <div class="share-box" id="share-line">월 실수령액을 넣으면 여기에 한 줄 요약이 나와요.</div>
-    <div class="share-actions">
-      <button type="button" class="btn" id="copy-btn" disabled>한 줄 복사</button>
-      <button type="button" class="btn-text" id="clear-btn">금액 지우기</button>
-      <span class="copy-msg" id="copy-msg" role="status" aria-live="polite"></span>
-    </div>
-    <p class="hint">스레드·카톡에 붙여넣어 쓰세요. 금액을 바꾸면 문장도 같이 바뀌어요.</p>
-  </section>
-
-  <section class="card" aria-labelledby="s5-title">
-    <h2 id="s5-title">자료</h2>
-    <div class="slots">
-      <a class="slot slot-link" href="sample.html" data-slot="kit-sample">
-        <div class="slot-top">
-          <span class="slot-name">직장인 자동화 생존 키트 · 무료 샘플</span>
-          <span class="badge">무료로 보기</span>
-        </div>
-        <p class="slot-note">반복 업무 자동화 후보 찾기 체크리스트와 본편 1장 답장 프롬프트 맛보기</p>
-        <span class="slot-go">무료 샘플 열기 →</span>
-      </a>
-      <div class="slot" data-slot="partner-link" aria-disabled="true">
-        <div class="slot-top">
-          <span class="slot-name">생활비·구독 정리 추천 자료</span>
-          <span class="badge">연결 대기</span>
-        </div>
-        <p class="slot-note">추후 제휴·판매 링크 자리예요. 링크가 준비되면 이 자리에서 열려요.</p>
-      </div>
-    </div>
-    <p class="fine">이 계산기는 입력한 금액을 저장하거나 서버로 보내지 않아요. 체크리스트만 이 브라우저에 저장돼요. 추천 링크가 연결되면 제휴 링크를 통해 일정 수수료를 받을 수 있어요.</p>
-  </section>
-
-  <footer>2026년 12월 · 고정비·구독·선물 예산 1분 계산기<br>기존 계정·블로그와 별개로 운영하는 독립 웹툴이에요.</footer>
-</main>
+    <footer>2026년 12월 · 고정비·구독·선물 예산 1분 계산기<br>기존 계정·블로그와 별개로 운영하는 독립 웹툴이에요.</footer>
+  </div>
+</div>
 
 <script>
 (function () {
@@ -552,6 +709,11 @@
       segLiving: $('seg-living'),
       segSaving: $('seg-saving'),
       segLeft: $('seg-left'),
+      chipFixed: $('chip-fixed'),
+      chipSub: $('chip-sub'),
+      chipGift: $('chip-gift'),
+      chipLeft: $('chip-left'),
+      chipLeftWrap: $('chip-left-wrap'),
       giftTotal: $('gift-total'),
       giftBar: $('gift-bar'),
       giftBarFill: $('gift-bar-fill'),
@@ -636,6 +798,21 @@
         els.leftover.textContent = formatWon(summary.leftover);
         els.leftover.classList.remove('over');
         els.leftoverNote.textContent = '실수령액의 ' + displayPct(summary.ratios.leftover) + '%';
+      }
+
+      /* 한눈에 보기 칩 */
+      els.chipFixed.textContent = summary.hasSalary ? compactWon(summary.fixed) : '—';
+      els.chipSub.textContent = summary.hasSalary ? compactWon(summary.subscription) : '—';
+      els.chipGift.textContent = gift.hasGift ? compactWon(gift.total) : '—';
+      if (!summary.hasSalary) {
+        els.chipLeft.textContent = '—';
+        els.chipLeftWrap.classList.remove('over');
+      } else if (summary.over) {
+        els.chipLeft.textContent = '−' + compactWon(Math.abs(summary.leftover));
+        els.chipLeftWrap.classList.add('over');
+      } else {
+        els.chipLeft.textContent = compactWon(summary.leftover);
+        els.chipLeftWrap.classList.remove('over');
       }
 
       /* 막대: 실수령액 기준, 초과 시 지출 합계 기준으로 채움 */
@@ -768,7 +945,7 @@
     els.copyBtn.addEventListener('click', function () {
       var text = els.shareLine.textContent;
       var done = function (ok) {
-        if (ok) showCopyMsg('복사됐어요', false);
+        if (ok) showCopyMsg('복사됨 ✓', false);
         else showCopyMsg('복사가 안 되면 문장을 길게 눌러 선택해 주세요', true);
       };
       if (navigator.clipboard && window.isSecureContext) {
